@@ -681,6 +681,16 @@ cards.forEach(card => {
     });
 });
 
+// Carousel arrows: step to the previous / next card, wrapping around
+document.querySelectorAll('.nav-arrow').forEach((arrow, i) => {
+    const step = i === 0 ? -1 : 1;
+    arrow.addEventListener('click', () => {
+        const list = [...cards];
+        const current = list.findIndex(c => c.classList.contains('active'));
+        list[(current + step + list.length) % list.length].click();
+    });
+});
+
 async function switchFlavor(flavor) {
     if (isSwitching) return;
     isSwitching = true;
