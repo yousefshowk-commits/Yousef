@@ -2,7 +2,7 @@ import numpy as np,subprocess,glob
 SR=48000
 def rd(p,ch=2,af=None):
     c=['ffmpeg','-v','error','-i',p,'-vn']+(['-af',af] if af else [])+['-ac',str(ch),'-ar',str(SR),'-f','f32le','-'];return np.frombuffer(subprocess.run(c,capture_output=True,check=True).stdout,np.float32).reshape(-1,ch).copy()
-v=rd(glob.glob('/root/.claude/uploads/*/*.mp4')[0],af='highpass=f=70,equalizer=f=3200:t=q:w=1.2:g=1.5')
+v=rd(glob.glob('source.mp4')[0],af='highpass=f=70,equalizer=f=3200:t=q:w=1.2:g=1.5')
 S=lambda t:int(round(t*SR));N=S(5.45+1/30);o=np.zeros((N,2),np.float32)
 def put(x,t,g):
     a=S(t);b0=max(0,-a);a=max(a,0);n=min(len(x)-b0,N-a);o[a:a+n]+=x[b0:b0+n]*g

@@ -61,6 +61,16 @@ def person(i,close):
         for k in ks:
             b=cv2.warpAffine(cv2.imread(f'b/{k:04d}.png',0),_aff(k,i),(720,1280),borderMode=cv2.BORDER_REPLICATE).astype(np.float32)/255
             w=np.clip((430-np.arange(1280))/90,0,1)[:,None].astype(np.float32);a=np.maximum(a,b*w)
+        l=cv2.GaussianBlur(rgb.mean(2),(0,0),1.6);cm=np.maximum.accumulate(l[:180],0);top=cm[-1];thr=np.clip(cv2.GaussianBlur(l[178:,:].max(0)[None],(0,0),1)[0]*0+.20,.1,1);g=np.clip((cm-thr*.70)/(thr*.45),0,1)   # white cap: drop the dark halo above its real edge
+        on=np.clip((top-.16)/.06,0,1);on=cv2.GaussianBlur(on[None],(0,0),3)[0]*on;g=1-on[None]*(1-g);a=a.copy();a[:180]*=cv2.GaussianBlur(g.astype(np.float32),(0,0),1.0)
+        J=np.where(on>.5)[0]
+        if len(J)>60:                                                                        # beside the cap nothing stands higher than the headband itself
+            c0=int(np.median(J));L0=c0;R0=c0
+            while L0>0 and top[L0-1]>.2:L0-=1
+            while R0<719 and top[R0+1]>.2:R0+=1
+            bot=lambda q:float(np.median([np.where(l[:180,x]>.2)[0].max() for x in q]));yl=bot(range(L0+4,L0+26))-5;yr=bot(range(R0-26,R0-4))-5;Yq=np.arange(215)[:,None];Xq=np.arange(720)[None]
+            wl=np.clip((L0+10-Xq)/10,0,1);wr=np.clip((Xq-R0+10)/10,0,1);k=1-wl*(1-np.clip((Yq-yl)/7+.5,0,1))-wr*(1-np.clip((Yq-yr)/7+.5,0,1));a[:215]*=np.clip(k,0,1).astype(np.float32)
+        hd=a[:215].astype(np.float32);a[:215]=np.minimum(hd,cv2.GaussianBlur(cv2.morphologyEx(cv2.copyMakeBorder(hd,0,0,60,60,cv2.BORDER_CONSTANT,value=0),cv2.MORPH_OPEN,np.ones((1,63),np.uint8)),(0,0),1.5)[:,60:-60]*1.05)   # and the thin spikes beside it
         f=rgb.copy();r=np.zeros((1280,720),np.float32);r[98:168,24:246]=1;r=cv2.GaussianBlur(r,(0,0),7)[...,None]   # soften caption residue on the headcloth
         f=f*(1-r)+cv2.GaussianBlur(cv2.medianBlur((rgb*255).astype(np.uint8),21).astype(np.float32)/255,(0,0),3)*r
     else:
