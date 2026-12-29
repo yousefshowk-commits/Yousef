@@ -3,3 +3,6 @@ dist
 *.log
 .DS_Store
 *.tsbuildinfo
+
+# reel videos stay out of the repo
+reel/*.mp4
